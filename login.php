@@ -114,7 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
+            overflow: hidden;
             color: var(--text);
             background:
                 radial-gradient(circle at 12% 25%, rgba(14, 165, 233, 0.28), transparent 36%),
@@ -123,8 +124,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .circulo-card {
-            width: 650px;
-            height: 650px;
+            width: min(510px, 86vh);
+            height: min(510px, 86vh);
             border-radius: 50%;
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -135,30 +136,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 44px 115px;
-            transition: height 0.25s ease, padding 0.25s ease;
+            padding: 28px 86px;
+            transition: width 0.2s ease, height 0.2s ease, padding 0.2s ease;
         }
 
         .circulo-card.modo-cadastro {
-            width: 710px;
-            height: 710px;
-            padding: 46px 110px;
+            width: min(575px, 92vh);
+            height: min(575px, 92vh);
+            padding: 32px 88px;
         }
 
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 5px 14px;
+            gap: 6px;
+            padding: 4px 12px;
             border-radius: 999px;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 700;
             letter-spacing: 0.04em;
             text-transform: uppercase;
             color: #6ee7b7;
             background: rgba(16, 185, 129, 0.12);
             border: 1px solid rgba(16, 185, 129, 0.35);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .status-dot {
@@ -170,60 +171,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .titulo-box {
             text-align: center;
-            margin-bottom: 14px;
+            margin-bottom: 11px;
         }
 
         .titulo-box h1 {
-            font-size: 1.55rem;
+            font-size: 1.32rem;
             font-weight: 800;
             letter-spacing: -0.02em;
         }
 
         .titulo-box p {
-            font-size: 0.82rem;
+            font-size: 0.75rem;
             color: var(--muted);
-            margin-top: 3px;
+            margin-top: 2px;
         }
 
         .switch-abas {
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            padding: 5px;
+            gap: 5px;
+            padding: 4px;
             border-radius: 999px;
             background: rgba(9, 12, 20, 0.85);
             border: 1px solid var(--border);
-            margin-bottom: 14px;
+            margin-bottom: 11px;
         }
 
         .switch-btn {
             border: 0;
             background: transparent;
             color: var(--muted);
-            padding: 9px 12px;
+            padding: 7px 10px;
             border-radius: 999px;
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             transition: all 0.2s ease;
         }
 
         .switch-btn.ativo {
             background: linear-gradient(180deg, var(--blue-bright), var(--blue));
             color: #fff;
-            box-shadow: 0 0 22px rgba(0, 102, 255, 0.55);
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.55);
         }
 
         .form-area {
             width: 100%;
             display: none;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .form-area.ativo {
@@ -233,11 +234,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .grupo {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
         }
 
         .grupo label {
-            font-size: 0.78rem;
+            font-size: 0.73rem;
             font-weight: 700;
             color: #e2e8f0;
             padding-left: 8px;
@@ -251,20 +252,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .input-icon {
             position: absolute;
-            left: 15px;
+            left: 14px;
             color: #64748b;
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             pointer-events: none;
         }
 
         .input-campo {
             width: 100%;
-            padding: 10px 42px 10px 38px;
+            padding: 8px 36px 8px 34px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.14);
             background: rgba(38, 42, 54, 0.9);
             color: var(--text);
-            font-size: 0.88rem;
+            font-size: 0.83rem;
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -276,27 +277,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .btn-olho {
             position: absolute;
-            right: 13px;
+            right: 11px;
             background: none;
             border: 0;
             color: #94a3b8;
             cursor: pointer;
-            font-size: 0.88rem;
+            font-size: 0.82rem;
             padding: 2px;
         }
 
         .btn-entrar {
             margin-top: 4px;
             width: 100%;
-            padding: 12px 18px;
+            padding: 10px 16px;
             border: 0;
             border-radius: 999px;
             background: linear-gradient(180deg, var(--blue-bright), var(--blue));
             color: #fff;
-            font-size: 0.92rem;
+            font-size: 0.86rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 8px 26px rgba(0, 102, 255, 0.5);
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.5);
             transition: transform 0.15s ease, filter 0.2s ease;
         }
 
@@ -305,46 +306,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             transform: translateY(-1px);
         }
 
-        .rodape-link {
-            margin-top: 12px;
-            padding-top: 10px;
-            width: 78%;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            text-align: center;
-            font-size: 0.78rem;
-            color: var(--muted);
-        }
-
-        .rodape-link button {
-            background: none;
-            border: 0;
-            color: #38bdf8;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.78rem;
-        }
-
         .msg-erro {
             width: 100%;
-            padding: 7px 14px;
+            padding: 6px 12px;
             border-radius: 999px;
             background: rgba(239, 68, 68, 0.18);
             border: 1px solid rgba(239, 68, 68, 0.4);
             color: #fca5a5;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
-        @media (max-width: 740px) {
+        @media (max-width: 620px) {
+            body {
+                overflow: auto;
+            }
+
             .circulo-card,
             .circulo-card.modo-cadastro {
                 width: 100%;
-                max-width: 440px;
+                max-width: 410px;
                 height: auto;
-                min-height: 440px;
+                min-height: 410px;
                 border-radius: 36px;
-                padding: 32px 24px;
+                padding: 28px 22px;
             }
         }
     </style>
@@ -437,13 +423,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit" class="btn-entrar">Criar Conta</button>
         </form>
-
-        <div class="rodape-link">
-            <span id="textoRodape">Ainda não tem conta?</span>
-            <button type="button" id="btnRodapeAcao" onclick="alternarAba('<?= $abaAtiva === 'entrar' ? 'cadastrar' : 'entrar' ?>')">
-                <?= $abaAtiva === 'entrar' ? 'Criar Conta' : 'Acessar Conta' ?>
-            </button>
-        </div>
     </div>
 
     <script>
@@ -456,11 +435,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             document.getElementById('btnTabCadastrar').classList.toggle('ativo', !isEntrar);
             document.getElementById('formLogin').classList.toggle('ativo', isEntrar);
             document.getElementById('formCadastro').classList.toggle('ativo', !isEntrar);
-
-            document.getElementById('textoRodape').textContent = isEntrar ? 'Ainda não tem conta?' : 'Já possui cadastro?';
-            const btnRodape = document.getElementById('btnRodapeAcao');
-            btnRodape.textContent = isEntrar ? 'Criar Conta' : 'Acessar Conta';
-            btnRodape.setAttribute('onclick', `alternarAba('${isEntrar ? 'cadastrar' : 'entrar'}')`);
         }
 
         function toggleSenha(idCampo, btn) {
