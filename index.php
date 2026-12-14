@@ -11,22 +11,27 @@
 <body>
     <header class="topbar">
         <h1>Controle de Gastos & Limites</h1>
-        <div style="display:flex; align-items:center; gap:16px;">
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
             <div class="filtro-mes">
                 <label for="mesRef">Mês de Referência:</label>
                 <input type="month" id="mesRef" value="<?= date('Y-m') ?>">
             </div>
             <span style="color:var(--muted); font-size:0.85rem;">Olá, <?= htmlspecialchars($_SESSION['usuario_nome'] ?? 'Usuário') ?></span>
+            <button type="button" id="btnAbrirContaUsuario" class="btn-secondary" style="font-size:0.85rem;">Minha Conta</button>
             <a href="logout.php" class="btn-secondary" style="text-decoration:none; font-size:0.85rem;">Sair</a>
         </div>
     </header>
 
     <main class="container">
         <!-- CARDS DE RESUMO -->
-        <section class="kpis">
+        <section class="kpis" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));">
             <div class="card kpi">
-                <span>Saldo em Bancos</span>
+                <span>Saldo Contas Correntes</span>
                 <strong id="kpiBancos">R$ 0,00</strong>
+            </div>
+            <div class="card kpi">
+                <span>Investimentos (CDB)</span>
+                <strong id="kpiCdb" style="color:#d8b4fe;">R$ 0,00</strong>
             </div>
             <div class="card kpi">
                 <span>A Receber no Mês</span>
@@ -37,8 +42,9 @@
                 <strong id="kpiDespesas" class="negativo">R$ 0,00</strong>
             </div>
             <div class="card kpi destaque">
-                <span>Valor Disponível</span>
+                <span>Saldo p/ Próximo Mês</span>
                 <strong id="kpiDisponivel">R$ 0,00</strong>
+                <small style="display:block; color:var(--muted); font-size:0.75rem; margin-top:4px;">Saldo CC + A Receber - Resta a Pagar</small>
             </div>
         </section>
 
@@ -58,25 +64,67 @@
                 <canvas id="graficoLimites"></canvas>
             </div>
             <div class="card">
-                <h3>Projeção de Compromissos (Próximos 13 Meses)</h3>
+                <h3>Projeção de Compromissos & Saldo (13 Meses)</h3>
                 <canvas id="graficoProjecao"></canvas>
             </div>
+        </section>
+
+        <!-- TRANSPORTE DE SALDO MÊS A MÊS (13 MESES) -->
+        <section class="card">
+            <div class="table-header">
+                <h3>Transporte de Saldo Mês a Mês (Próximos 13 Meses — Contas Correntes)</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th>Saldo Transportado</th>
+                        <th>A Receber</th>
+                        <th>Resta a Pagar</th>
+                        <th>Saldo Restante p/ Próximo Mês</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaProjecao"></tbody>
+            </table>
         </section>
 
         <!-- PAINEL DE CARTÕES -->
         <section class="card">
             <div class="table-header">
-                <h3>Status dos Cartões de Crédito (Dívida Total Comprometida vs. Limite)</h3>
-                <button type="button" id="btnAbrirSaldos" class="btn-secondary">⚙ Editar Limites / Bancos</button>
+                <h3>Status dos Cartões de Crédito (Dívida Comprometida vs. Limite)</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnNovoCartao" class="btn-primary">+ Novo Cartão</button>
+                    <button type="button" id="btnAbrirSaldos" class="btn-secondary">⚙ Editar Limites / Bancos</button>
+                </div>
             </div>
             <div id="listaCartoes" class="cartoes-grid"></div>
+        </section>
+
+        <!-- PROVISÕES DE RECEBIMENTO DO MÊS (SALÁRIO, PLR, FÉRIAS) -->
+        <section class="card">
+            <div class="table-header">
+                <h3>Provisões de Recebimento do Mês (Salário, PLR, Férias)</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Previsão</th>
+                        <th>Categoria</th>
+                        <th>Descrição</th>
+                        <th>Mês / Parcela</th>
+                        <th>Valor Previsto</th>
+                        <th>Editar</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaProvisoes"></tbody>
+            </table>
         </section>
 
         <!-- TABELA DE LANÇAMENTOS DO MÊS -->
         <section class="card">
             <div class="table-header">
                 <h3>Detalhamento Mensal</h3>
-                <button id="btnNovo" class="btn-primary">+ Novo Lançamento</button>
+                <button type="button" id="btnNovo" class="btn-primary">+ Novo Lançamento</button>
             </div>
             <table>
                 <thead>
@@ -99,41 +147,47 @@
     <!-- MODAL DE NOVO LANÇAMENTO -->
     <div id="modalNovo" class="modal-overlay">
         <div class="card modal-box">
-            <h3>Novo Lançamento</h3>
+            <h3>Novo Lançamento / Provisão</h3>
             <form id="formLancamento" class="form-grid">
-                <div>
-                    <label>Descrição</label>
-                    <input type="text" id="descricao" placeholder="Ex: Mercado, HDI Seguros, Salário" required>
-                </div>
-
                 <div class="form-row">
                     <div>
-                        <label>Tipo / Categoria</label>
+                        <label for="descricao">Descrição</label>
+                        <input type="text" id="descricao" placeholder="Ex.: Salário, PLR, Férias, Seguro HDI, Notebook..." required>
+                    </div>
+                    <div>
+                        <label for="categoria_id">Tipo / Categoria</label>
                         <select id="categoria_id" required></select>
                     </div>
+                </div>
+
+                <div class="form-row">
                     <div>
-                        <label>Cartão (opcional)</label>
+                        <label for="cartao_id">Cartão (opcional para despesas)</label>
                         <select id="cartao_id">
-                            <option value="">-- Sem Cartão (Débito / Boleto) --</option>
+                            <option value="">-- Sem Cartão (Débito / Boleto / Recebimento) --</option>
                         </select>
                     </div>
-                </div>
-
-                <div class="form-row">
                     <div>
-                        <label>Data da Compra / Vencimento</label>
+                        <label for="data_compra">Data / Mês de Referência</label>
                         <input type="date" id="data_compra" value="<?= date('Y-m-d') ?>" required>
                     </div>
-                    <div>
-                        <label>Valor Total (R$)</label>
-                        <input type="number" step="0.01" id="valor_total" placeholder="0,00" required>
-                    </div>
                 </div>
 
                 <div class="form-row">
                     <div>
-                        <label>Quantidade de Parcelas</label>
+                        <label id="label_valor" for="valor_total">Valor Total (R$)</label>
+                        <input type="number" step="0.01" id="valor_total" placeholder="0,00" required>
+                    </div>
+                    <div>
+                        <label id="label_parcelas" for="total_parcelas">Quantidade de Meses / Parcelas</label>
                         <input type="number" id="total_parcelas" value="1" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="checkbox-wrap">
+                        <input type="checkbox" id="is_recorrente">
+                        <label for="is_recorrente">Recorrente mês a mês (não trava limite futuro do cartão)</label>
                     </div>
                     <div class="checkbox-wrap">
                         <input type="checkbox" id="is_divida_negociada">
@@ -143,7 +197,47 @@
 
                 <div class="modal-actions">
                     <button type="button" id="btnCancelar" class="btn-secondary">Cancelar</button>
-                    <button type="submit" class="btn-primary">Salvar Parcelas</button>
+                    <button type="submit" class="btn-primary">Salvar Lançamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NOVO CARTÃO DE CRÉDITO -->
+    <div id="modalNovoCartao" class="modal-overlay">
+        <div class="card modal-box">
+            <h3>Novo Cartão de Crédito</h3>
+            <form id="formNovoCartao" class="form-grid">
+                <div class="form-row">
+                    <div>
+                        <label for="cartao_nome">Nome do Cartão</label>
+                        <input type="text" id="cartao_nome" placeholder="Ex: Itaú Visa, XP, Bradesco" required>
+                    </div>
+                    <div>
+                        <label for="cartao_limite">Limite Total (R$)</label>
+                        <input type="number" step="0.01" min="0.01" id="cartao_limite" placeholder="0,00" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="cartao_fechamento">Dia de Fechamento</label>
+                        <input type="number" min="1" max="31" id="cartao_fechamento" value="1" required>
+                    </div>
+                    <div>
+                        <label for="cartao_vencimento">Dia de Vencimento</label>
+                        <input type="number" min="1" max="31" id="cartao_vencimento" value="10" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="cartao_cor">Cor de Identificação</label>
+                    <input type="color" id="cartao_cor" value="#3b82f6" style="height:38px; padding:2px; width:100%;">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btnCancelarCartao" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar Cartão</button>
                 </div>
             </form>
         </div>
@@ -249,39 +343,46 @@
                 <input type="hidden" id="edit_mestre_id">
 
                 <div>
-                    <label>Descrição</label>
+                    <label for="edit_descricao">Descrição</label>
                     <input type="text" id="edit_descricao" required>
                 </div>
 
                 <div class="form-row">
                     <div>
-                        <label>Tipo / Categoria</label>
+                        <label for="edit_categoria_id">Tipo / Categoria</label>
                         <select id="edit_categoria_id" required></select>
                     </div>
                     <div>
-                        <label>Cartão (opcional)</label>
+                        <label for="edit_cartao_id">Cartão (opcional)</label>
                         <select id="edit_cartao_id">
-                            <option value="">-- Sem Cartão (Débito / Boleto) --</option>
+                            <option value="">-- Sem Cartão (Débito / Boleto / Recebimento) --</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div>
-                        <label>Data de Vencimento</label>
+                        <label for="edit_data_vencimento">Data de Vencimento / Referência</label>
                         <input type="date" id="edit_data_vencimento" required>
                     </div>
                     <div>
-                        <label>Valor da Parcela (R$)</label>
+                        <label for="edit_valor_parcela">Valor da Parcela / Provisão (R$)</label>
                         <input type="number" step="0.01" id="edit_valor_parcela" required>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="checkbox-wrap" style="padding-top:6px;">
+                        <input type="checkbox" id="edit_is_recorrente">
+                        <label for="edit_is_recorrente">Recorrente mês a mês (não trava limite futuro)</label>
+                    </div>
+                    <div class="checkbox-wrap" style="padding-top:6px;">
                         <input type="checkbox" id="edit_is_divida_negociada">
                         <label for="edit_is_divida_negociada">Dívida Negociada / Acordo</label>
                     </div>
+                </div>
+
+                <div class="form-row">
                     <div class="checkbox-wrap" style="padding-top:6px;">
                         <input type="checkbox" id="edit_aplicar_todas">
                         <label for="edit_aplicar_todas">Aplicar valor em todas as parcelas</label>
@@ -291,6 +392,40 @@
                 <div class="modal-actions">
                     <button type="button" id="btnFecharEditLanc" class="btn-secondary">Cancelar</button>
                     <button type="submit" class="btn-primary">Salvar Edição</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ALTERAR LOGIN E SENHA -->
+    <div id="modalContaUsuario" class="modal-overlay">
+        <div class="card modal-box">
+            <h3>Alterar Login e Senha</h3>
+            <form id="formContaUsuario" class="form-grid">
+                <div>
+                    <label for="usuario_novo_login">Login / Usuário</label>
+                    <input type="text" id="usuario_novo_login" value="<?= htmlspecialchars($_SESSION['usuario_login'] ?? '') ?>" required>
+                </div>
+
+                <div>
+                    <label for="usuario_senha_atual">Senha Atual</label>
+                    <input type="password" id="usuario_senha_atual" placeholder="Digite sua senha atual" required>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="usuario_nova_senha">Nova Senha (opcional)</label>
+                        <input type="password" id="usuario_nova_senha" placeholder="Deixe em branco para manter">
+                    </div>
+                    <div>
+                        <label for="usuario_confirma_senha">Confirmar Nova Senha</label>
+                        <input type="password" id="usuario_confirma_senha" placeholder="Repita a nova senha">
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btnCancelarContaUsuario" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar Alterações</button>
                 </div>
             </form>
         </div>
