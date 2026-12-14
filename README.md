@@ -36,6 +36,20 @@ Aplicação web full-stack para controle financeiro pessoal desenvolvida com **P
 
 ---
 
+## 🗄️ Modelo de Dados (ERD)
+
+![Diagrama ERD do Banco de Dados](Diagrama_ERD.png)
+
+Principais entidades e relacionamentos no schema `public`:
+* **`usuarios`:** cadastro e autenticação (`id`, `nome`, `login`, `senha_hash`, `ativo`), isolando os registros por `usuario_id`.
+* **`contas_bancarias`:** contas do usuário (`id`, `nome`, `saldo_atual`, `ativo`, `tipo_conta`, `usuario_id`).
+* **`cartoes`:** cartões de crédito (`id`, `nome`, `limite_total`, `dia_fechamento`, `dia_vencimento`, `cor_hex`, `ativo`, `usuario_id`).
+* **`categorias`:** classificação de lançamentos (`id`, `nome`, `natureza`).
+* **`lancamentos_mestres`:** lançamento base (`id`, `descricao`, `categoria_id`, `cartao_id`, `conta_pagamento_id`, `data_compra`, `valor_total`, `total_parcelas`, `recorrente_fixo`, `is_divida_negociada`, `usuario_id`).
+* **`parcelas_mensais`:** parcelas e meses de referência (`id`, `mestre_id`, `numero_parcela`, `mes_referencia`, `data_vencimento`, `valor_parcela`, `pago`, `data_pagamento`)[cite: 11].
+
+---
+
 ## 🛠️ Tecnologias Utilizadas
 
 | Camada | Tecnologia |
@@ -67,6 +81,7 @@ ControleFinanceiro/
 ├── alterar_credenciais.php  # Alteração de login e senha do usuário autenticado
 ├── app.js                   # Lógica de interface, requisições assíncronas e gráficos
 ├── style.css                # Estilização responsiva em tema escuro
+├── Diagrama_ERD.png         # Diagrama entidade-relacionamento exportado do pgAdmin 4
 └── Dockerfile               # Build e execução do serviço PHP/Apache no Render
 🚀 Como Executar Localmente
 Pré-requisitos
@@ -99,6 +114,10 @@ Uso de Prepared Statements (PDO) em todas as consultas SQL contra SQL Injection.
 Transações atômicas (beginTransaction / commit / rollBack) na criação e edição de lançamentos e parcelas.
 
 Escapamento de saída HTML (htmlspecialchars) e regeneração de ID de sessão (session_regenerate_id) no login.
+
+Transações atômicas (beginTransaction / commit / rollBack) na criação e edição de lançamentos e parcelas.
+
 Escapamento de saída HTML (htmlspecialchars) e regeneração de ID de sessão (session_regenerate_id) no login.
+
 
 
