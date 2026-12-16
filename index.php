@@ -259,6 +259,7 @@
                             <option value="Conta Corrente">Conta Corrente</option>
                             <option value="CDB">CDB</option>
                             <option value="Poupança">Poupança</option>
+                            <option value="Previdência Privada">Previdência Privada</option>
                         </select>
                     </div>
                     <div>
@@ -318,6 +319,7 @@
                             <option value="Conta Corrente">Conta Corrente</option>
                             <option value="CDB">CDB</option>
                             <option value="Poupança">Poupança</option>
+                            <option value="Previdência Privada">Previdência Privada</option>
                         </select>
                     </div>
                 </div>
