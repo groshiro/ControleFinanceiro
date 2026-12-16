@@ -3,6 +3,21 @@ let chartProjecao = null;
 
 const moeda = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+const ehInvestimento = (tipo) => tipo === 'CDB' || tipo === 'Previdência Privada';
+
+function estiloBadgeConta(tipo) {
+    if (tipo === 'CDB') {
+        return 'background:rgba(168,85,247,0.18); color:#d8b4fe;';
+    }
+    if (tipo === 'Previdência Privada') {
+        return 'background:rgba(245,158,11,0.18); color:#fcd34d;';
+    }
+    if (tipo === 'Poupança') {
+        return 'background:rgba(16,185,129,0.16); color:#6ee7b7;';
+    }
+    return 'background:rgba(59,130,246,0.16); color:#93c5fd;';
+}
+
 function atualizarRotulosLancamento() {
     const selectCat = document.getElementById('categoria_id');
     const isRecorrenteEl = document.getElementById('is_recorrente');
@@ -36,42 +51,56 @@ async function carregarDashboard() {
         return;
     }
 
+    const contas = data.contas || [];
+
+    // Calcula saldo líquido de Conta Corrente + Poupança caso o backend inclua Previdência Privada em saldo_bancos
+    const saldoCorrentePoupança = contas
+        .filter(ct => !ehInvestimento(ct.tipo_conta || 'Conta Corrente'))
+        .reduce((acc, ct) => acc + Number(ct.saldo_atual || 0), 0);
+
+    const saldoBancosExibido = contas.length > 0
+        ? saldoCorrentePoupança
+        : Number(data.resumo.saldo_bancos ?? 0);
+
+    const totalInvestimentos = contas
+        .filter(ct => ehInvestimento(ct.tipo_conta || 'Conta Corrente'))
+        .reduce((acc, ct) => acc + Number(ct.saldo_atual || 0), 0);
+
     // 1. Atualiza KPIs
-    document.getElementById('kpiBancos').textContent   = moeda(data.resumo.saldo_bancos);
+    document.getElementById('kpiBancos').textContent   = moeda(saldoBancosExibido);
     document.getElementById('kpiReceber').textContent  = moeda(data.resumo.total_receber);
     document.getElementById('kpiDespesas').textContent = moeda(data.resumo.total_despesas);
+
     const dispEl = document.getElementById('kpiDisponivel');
     dispEl.textContent = moeda(data.resumo.valor_disponivel);
     dispEl.className = data.resumo.valor_disponivel >= 0 ? 'positivo' : 'negativo';
 
     const kpiCdbEl = document.getElementById('kpiCdb');
     if (kpiCdbEl) {
-        kpiCdbEl.textContent = moeda(data.resumo.total_cdb ?? 0);
+        const valorInvest = contas.length > 0
+            ? totalInvestimentos
+            : Number(data.resumo.total_cdb ?? 0);
+        kpiCdbEl.textContent = moeda(valorInvest);
     }
 
-    // 1b. Renderiza Saldo por Banco e Tipo de Conta (Conta Corrente, CDB à parte, Poupança)
+    // 1b. Renderiza Saldo por Banco e Tipo de Conta (Conta Corrente, Poupança, CDB, Previdência Privada)
     const listaContas = document.getElementById('listaContas');
-    const contas = data.contas || [];
     if (contas.length === 0) {
         listaContas.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Nenhuma conta bancária cadastrada.</p>';
     } else {
         listaContas.innerHTML = contas.map(ct => {
             const saldoNum = Number(ct.saldo_atual);
             const tipo = ct.tipo_conta || 'Conta Corrente';
-            const isCdb = tipo === 'CDB';
-            const corSaldo = isCdb ? '' : (saldoNum >= 0 ? 'positivo' : 'negativo');
+            const isInvestimento = ehInvestimento(tipo);
+            const corSaldo = isInvestimento ? '' : (saldoNum >= 0 ? 'positivo' : 'negativo');
 
-            let badgeStyle = 'background:rgba(59,130,246,0.16); color:#93c5fd;';
-            let rotuloExtra = '';
-            if (isCdb) {
-                badgeStyle = 'background:rgba(168,85,247,0.18); color:#d8b4fe;';
-                rotuloExtra = '<small style="display:block; color:var(--muted); font-size:0.75rem; margin-top:2px;">Investimento (não entra no saldo disponível)</small>';
-            } else if (tipo === 'Poupança') {
-                badgeStyle = 'background:rgba(16,185,129,0.16); color:#6ee7b7;';
-            }
+            const badgeStyle = estiloBadgeConta(tipo);
+            const rotuloExtra = isInvestimento
+                ? '<small style="display:block; color:var(--muted); font-size:0.75rem; margin-top:2px;">Investimento (não entra no saldo disponível)</small>'
+                : '';
 
             return `
-                <div class="cartao-item" style="${isCdb ? 'opacity:0.92; border-style:dashed;' : ''}">
+                <div class="cartao-item" style="${isInvestimento ? 'opacity:0.92; border-style:dashed;' : ''}">
                     <div class="cartao-topo">
                         <span>${ct.nome}</span>
                         <span class="badge pago" style="${badgeStyle}">${tipo}</span>
@@ -409,7 +438,15 @@ document.getElementById('formNovaConta')?.addEventListener('submit', async (e) =
         body: JSON.stringify(payload)
     });
 
-    const data = await res.json();
+    const texto = await res.text();
+    let data;
+    try {
+        data = JSON.parse(texto);
+    } catch {
+        alert('Resposta inesperada do servidor: ' + texto);
+        return;
+    }
+
     if (data.sucesso) {
         document.getElementById('modalNovaConta').style.display = 'none';
         document.getElementById('formNovaConta').reset();
