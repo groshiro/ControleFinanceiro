@@ -31,7 +31,7 @@ try {
         $tipoConta = trim($dados['conta_tipo'] ?? '');
         $temSaldo  = isset($dados['saldo_atual']) && $dados['saldo_atual'] !== '';
 
-        if (!in_array($tipoConta, ['Conta Corrente', 'CDB', 'Poupança'], true)) {
+        if (!in_array($tipoConta, ['Conta Corrente', 'CDB', 'Poupança', "Previdência Privada"], true)) {
             $tipoConta = null;
         }
 
