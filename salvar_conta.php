@@ -16,7 +16,7 @@ if ($nome === '') {
     exit;
 }
 
-if (!in_array($tipoConta, ['Conta Corrente', 'CDB', 'Poupança'], true)) {
+if (!in_array($tipoConta, ['Conta Corrente', 'CDB', 'Poupança', "Previdência Privada"], true)) {
     $tipoConta = 'Conta Corrente';
 }
 
