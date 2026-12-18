@@ -30,7 +30,7 @@
                 <strong id="kpiBancos">R$ 0,00</strong>
             </div>
             <div class="card kpi">
-                <span>Investimentos (CDB)</span>
+                <span>Investimentos (Previdência Privada Telos + CDB)</span>
                 <strong id="kpiCdb" style="color:#d8b4fe;">R$ 0,00</strong>
             </div>
             <div class="card kpi">
